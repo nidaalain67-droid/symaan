@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYMAAN Manpower Suppliers | Reliable People. Stronger Projects.</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Space Grotesk (Modern Corporate) & Inter (Readability) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js for 3D Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            900: '#0a192f', // Deep Corporate Navy
+                            800: '#112240',
+                            600: '#1d4ed8', // Royal Blue
+                            500: '#2563eb', // Core Blue
+                            400: '#3b82f6',
+                            100: '#e0e7ff'
+                        },
+                        accent: '#f59e0b', // Trust Amber
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Space Grotesk', sans-serif; }
+        
+        /* 3D Canvas Background */
+        #webgl-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none; /* Let clicks pass through to content */
+            background: linear-gradient(to bottom right, #0a192f, #112240);
+        }
+
+        /* Glassmorphism utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-dark {
+            background: rgba(10, 25, 47, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Bento Grid Hover */
+        .bento-card {
+            transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* Timeline styling */
+        .timeline-line {
+            width: 2px;
+            background: #e2e8f0;
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            z-index: 0;
+        }
+
+        .whatsapp-float { animation: pulse-green 2s infinite; }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-500 py-4" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass rounded-full px-6 py-3 flex justify-between items-center shadow-lg border border-white/20 bg-white/10 backdrop-blur-md" id="nav-container">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-10 h-10 bg-brand-600 text-white rounded-full flex items-center justify-center font-bold text-xl shadow-lg">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-heading font-extrabold text-xl text-white tracking-tight leading-none" id="nav-brand">SYMAAN</span>
+                        <span class="text-[9px] font-bold text-gray-300 uppercase tracking-widest mt-1" id="nav-sub">Manpower Suppliers</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#about" class="text-gray-200 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider nav-link">Overview</a>
+                    <a href="#services" class="text-gray-200 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider nav-link">Services</a>
+                    <a href="#process" class="text-gray-200 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider nav-link">Process</a>
+                    <a href="#contact-end" class="bg-brand-600 hover:bg-brand-500 text-white px-6 py-2.5 rounded-full font-medium transition-all shadow-lg flex items-center gap-2">
+                        <i class="fa-solid fa-bolt"></i> Deploy Now
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-24 left-4 right-4 glass-dark rounded-2xl border border-gray-700 shadow-2xl p-4">
+            <div class="space-y-2 text-center">
+                <a href="#about" class="block px-3 py-3 text-white font-medium rounded-lg">Overview</a>
+                <a href="#services" class="block px-3 py-3 text-white font-medium rounded-lg">Services</a>
+                <a href="#process" class="block px-3 py-3 text-white font-medium rounded-lg">Process</a>
+                <a href="https://wa.me/917795054785" target="_blank" class="block w-full mt-4 bg-[#25D366] text-white px-5 py-3 rounded-lg font-bold shadow-md">
+                    <i class="fab fa-whatsapp mr-2"></i> Message on WhatsApp
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with 3D Canvas -->
+    <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- 3D Container -->
+        <div id="webgl-container"></div>
+        
+        <!-- Content Overlay -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-white/20 mb-8 reveal">
+                    <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span>
+                    <span class="text-white text-xs font-bold tracking-widest uppercase">Proudly Supporting Projects Across Bengaluru</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-heading font-extrabold text-white leading-[1.1] mb-6 reveal" style="transition-delay: 100ms;">
+                    Reliable People.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-blue-200">Stronger Projects.</span>
+                </h1>
+                
+                <p class="mt-6 text-xl md:text-2xl text-gray-300 font-light max-w-2xl reveal border-l-4 border-brand-500 pl-6" style="transition-delay: 200ms;">
+                    Manpower support you can rely on, quality you can trust. Professional Housekeeping, Cleaning & Manpower Support Services.
+                </p>
+                
+                <div class="mt-12 flex flex-col sm:flex-row gap-5 reveal" style="transition-delay: 300ms;">
+                    <a href="#services" class="bg-white text-brand-900 hover:bg-gray-100 px-8 py-4 rounded-full font-bold text-lg transition-all shadow-xl text-center flex items-center justify-center gap-2">
+                        Explore Services <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="https://wa.me/917795054785?text=Hello%20SYMAAN.%20I%20am%20looking%20for%20workforce%20support." target="_blank" class="glass text-white border border-white/30 hover:bg-white/10 px-8 py-4 rounded-full font-bold text-lg transition-all text-center flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-phone"></i> 7795054785
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center reveal" style="transition-delay: 500ms;">
+            <span class="text-white/60 text-xs tracking-widest uppercase mb-2">Scroll</span>
+            <div class="w-[1px] h-16 bg-white/20 relative overflow-hidden">
+                <div class="w-full h-1/2 bg-white absolute top-0 animate-[shimmer_2s_infinite]"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Highlights Strip -->
+    <div class="bg-brand-900 border-y border-gray-800 py-6 relative z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center gap-6 text-center md:text-left">
+                <div class="flex-1 min-w-[200px]">
+                    <h4 class="text-white font-heading font-bold text-lg"><i class="fa-solid fa-users text-brand-500 mr-2"></i> Skilled & Reliable</h4>
+                    <p class="text-gray-400 text-sm mt-1">Manpower</p>
+                </div>
+                <div class="hidden md:block w-px h-12 bg-gray-800"></div>
+                <div class="flex-1 min-w-[200px]">
+                    <h4 class="text-white font-heading font-bold text-lg"><i class="fa-solid fa-shield-halved text-brand-500 mr-2"></i> Safe, Disciplined</h4>
+                    <p class="text-gray-400 text-sm mt-1">& Trained Workforce</p>
+                </div>
+                <div class="hidden md:block w-px h-12 bg-gray-800"></div>
+                <div class="flex-1 min-w-[200px]">
+                    <h4 class="text-white font-heading font-bold text-lg"><i class="fa-solid fa-clock text-brand-500 mr-2"></i> On-Time Deployment</h4>
+                    <p class="text-gray-400 text-sm mt-1">Every Time</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Overview -->
+    <section id="about" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+                <div class="reveal">
+                    <span class="text-brand-600 font-bold tracking-widest uppercase text-sm mb-4 block">Company Overview</span>
+                    <h2 class="text-4xl md:text-5xl font-heading font-extrabold text-brand-900 mb-8 leading-tight">
+                        Reliable Workforce Solutions for <span class="text-brand-600">Commercial & Interior Projects</span>
+                    </h2>
+                    <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80" alt="Professional Facility Workforce" class="w-full h-64 object-cover rounded-3xl shadow-lg mb-8">
+                    <div class="prose prose-lg text-gray-600 max-w-none">
+                        <p class="mb-6 font-medium text-gray-800">
+                            We provide professional manpower support for commercial interior fit-out projects, corporate facilities, construction sites, warehouses, and housekeeping operations across Bengaluru and Karnataka.
+                        </p>
+                        <p class="mb-6">
+                            <strong>SYMAAN Manpower Suppliers</strong> is a trusted manpower service provider offering professional housekeeping manpower, final cleaning support, material shifting labour, debris clearance, and workforce deployment services.
+                        </p>
+                        <p class="mb-6">
+                            Our company focuses on delivering disciplined, trained, and efficient manpower solutions that help clients maintain smooth project execution, operational efficiency, and workplace cleanliness.
+                        </p>
+                        <p>
+                            We proudly support commercial interior contractors, facility management companies, IT office projects, and infrastructure operations with reliable workforce support.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-8 reveal" style="transition-delay: 200ms;">
+                    <!-- Vision -->
+                    <div class="bg-gray-50 rounded-3xl p-8 border border-gray-100 hover:shadow-xl transition-shadow relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-brand-100 rounded-bl-full -mr-8 -mt-8 opacity-50"></div>
+                        <div class="w-14 h-14 bg-brand-600 text-white rounded-2xl flex items-center justify-center text-2xl mb-6 relative z-10 shadow-lg">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <h3 class="text-2xl font-heading font-bold text-brand-900 mb-4 relative z-10">Our Vision</h3>
+                        <p class="text-gray-600 relative z-10">To become one of the leading and most trusted manpower supply partners for commercial, facility management, and infrastructure support projects across Karnataka.</p>
+                    </div>
+                    
+                    <!-- Mission -->
+                    <div class="bg-gray-50 rounded-3xl p-8 border border-gray-100 hover:shadow-xl transition-shadow relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-brand-100 rounded-bl-full -mr-8 -mt-8 opacity-50"></div>
+                        <div class="w-14 h-14 bg-brand-600 text-white rounded-2xl flex items-center justify-center text-2xl mb-6 relative z-10 shadow-lg">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <h3 class="text-2xl font-heading font-bold text-brand-900 mb-4 relative z-10">Our Mission</h3>
+                        <p class="text-gray-600 relative z-10">To provide disciplined, trained, and quality manpower services that support efficient project execution, operational excellence, and customer satisfaction.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Services (Bento Grid) -->
+    <section id="services" class="py-24 bg-gray-50 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <span class="text-brand-600 font-bold tracking-widest uppercase text-sm mb-4 block">Our Services</span>
+                <h2 class="text-4xl md:text-5xl font-heading font-extrabold text-brand-900 mb-6">Core Services</h2>
+                <p class="text-gray-600 text-lg">Comprehensive manpower solutions tailored for demanding commercial environments.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+                
+                <!-- Service 1 -->
+                <div class="bento-card bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm reveal flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80" alt="Housekeeping" class="w-full h-48 object-cover">
+                    <div class="p-8 flex-1">
+                        <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-broom"></i>
+                        </div>
+                        <h3 class="text-xl font-heading font-bold text-brand-900 mb-3">Housekeeping Manpower</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Daily cleaning support, office housekeeping, final cleaning, maintenance cleaning, and project site cleaning.</p>
+                    </div>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="bento-card bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm reveal flex flex-col" style="transition-delay: 100ms;">
+                    <!-- Fixed Material Shifting Image -->
+                    <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?auto=format&fit=crop&w=600&q=80" alt="Material Shifting" class="w-full h-48 object-cover">
+                    <div class="p-8 flex-1">
+                        <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                        </div>
+                        <h3 class="text-xl font-heading font-bold text-brand-900 mb-3">Material Shifting Labour</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Loading, unloading, material movement, furniture shifting, and site support operations.</p>
+                    </div>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="bento-card bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm reveal flex flex-col" style="transition-delay: 200ms;">
+                    <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=600&q=80" alt="Debris Clearance" class="w-full h-48 object-cover">
+                    <div class="p-8 flex-1">
+                        <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-dumpster"></i>
+                        </div>
+                        <h3 class="text-xl font-heading font-bold text-brand-900 mb-3">Debris Clearance</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Professional waste removal and complete site cleaning support to keep your project areas clear and safe.</p>
+                    </div>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="bento-card bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm reveal flex flex-col">
+                    <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=80" alt="Final Handover Cleaning" class="w-full h-48 object-cover">
+                    <div class="p-8 flex-1">
+                        <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-sparkles"></i>
+                        </div>
+                        <h3 class="text-xl font-heading font-bold text-brand-900 mb-3">Final Handover Cleaning</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Deep cleaning, glass cleaning, dust removal, floor cleaning, washroom cleaning, and pre-handover cleaning services.</p>
+                    </div>
+                </div>
+
+                <!-- Service 5 -->
+                <div class="bento-card bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm reveal flex flex-col" style="transition-delay: 100ms;">
+                    <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=600&q=80" alt="Supervisor Support" class="w-full h-48 object-cover">
+                    <div class="p-8 flex-1">
+                        <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center text-xl mb-6">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <h3 class="text-xl font-heading font-bold text-brand-900 mb-3">Supervisor Support</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">Attendance monitoring, workforce coordination, quality monitoring, and on-site supervision.</p>
+                    </div>
+                </div>
+
+                <!-- Service 6 (Spans wider if needed, kept uniform here) -->
+                <div class="bento-card bg-brand-900 text-white rounded-3xl overflow-hidden border border-brand-800 shadow-xl reveal flex flex-col" style="transition-delay: 200ms;">
+                    <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=600&q=80" alt="Project Support" class="w-full h-48 object-cover opacity-50 mix-blend-luminosity">
+                    <div class="p-8 flex-1 bg-brand-900">
+                        <div class="w-12 h-12 bg-white/10 text-white rounded-xl flex items-center justify-center text-xl mb-6 backdrop-blur-md">
+                            <i class="fa-solid fa-helmet-safety"></i>
+                        </div>
+                        <h3 class="text-xl font-heading font-bold mb-3">Project Support Manpower</h3>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6">Day shift, night shift, emergency manpower deployment, and short-term project workforce support.</p>
+                        <a href="https://wa.me/917795054785" target="_blank" class="text-brand-400 font-bold hover:text-white transition-colors flex items-center gap-2">
+                            Deploy Now <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Process & Safety Parallax -->
+    <section id="process" class="py-24 bg-gray-50 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                
+                <!-- Work Process Timeline -->
+                <div class="reveal">
+                    <h2 class="text-3xl font-heading font-bold text-brand-900 mb-10">Our Work Process</h2>
+                    <div class="relative pl-6 space-y-8">
+                        <div class="timeline-line"></div>
+                        
+                        <div class="relative z-10 flex items-start gap-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">1</div>
+                            <div class="pt-2"><h4 class="font-bold text-brand-900">Understanding Client Requirements</h4></div>
+                        </div>
+                        <div class="relative z-10 flex items-start gap-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">2</div>
+                            <div class="pt-2"><h4 class="font-bold text-brand-900">Workforce Planning & Allocation</h4></div>
+                        </div>
+                        <div class="relative z-10 flex items-start gap-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">3</div>
+                            <div class="pt-2"><h4 class="font-bold text-brand-900">Immediate Deployment of Manpower</h4></div>
+                        </div>
+                        <div class="relative z-10 flex items-start gap-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">4</div>
+                            <div class="pt-2"><h4 class="font-bold text-brand-900">Site Coordination & Supervision</h4></div>
+                        </div>
+                        <div class="relative z-10 flex items-start gap-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">5</div>
+                            <div class="pt-2"><h4 class="font-bold text-brand-900">Daily Monitoring & Reporting</h4></div>
+                        </div>
+                        <div class="relative z-10 flex items-start gap-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">6</div>
+                            <div class="pt-2"><h4 class="font-bold text-brand-900">Safety & Quality Compliance</h4></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Safety & Strengths -->
+                <div class="reveal" style="transition-delay: 200ms;">
+                    <div class="mb-12">
+                        <h2 class="text-3xl font-heading font-bold text-brand-900 mb-6">Safety & Quality Standards</h2>
+                        <div class="prose text-gray-600">
+                            <p class="mb-4">At SYMAAN Manpower Suppliers, safety and operational discipline are our highest priorities. Our teams are trained to follow workplace safety procedures, professional conduct standards, and site coordination protocols.</p>
+                            <p>We maintain strict cleanliness standards and ensure that all manpower operations are executed efficiently with quality assurance and client satisfaction.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-3xl font-heading font-bold text-brand-900 mb-6">Our Strengths</h2>
+                        <div class="space-y-4">
+                            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
+                                <h4 class="font-bold text-brand-900 mb-1"><i class="fa-solid fa-users-gear text-brand-500 mr-2"></i> Experienced Workforce</h4>
+                                <p class="text-sm text-gray-600">Professionally trained manpower for commercial projects and housekeeping operations.</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
+                                <h4 class="font-bold text-brand-900 mb-1"><i class="fa-solid fa-truck-fast text-brand-500 mr-2"></i> Fast Response</h4>
+                                <p class="text-sm text-gray-600">Immediate support for urgent project requirements and emergency deployment.</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
+                                <h4 class="font-bold text-brand-900 mb-1"><i class="fa-solid fa-link text-brand-500 mr-2"></i> Reliable Operations</h4>
+                                <p class="text-sm text-gray-600">Strong coordination and supervision to ensure smooth project execution.</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
+                                <h4 class="font-bold text-brand-900 mb-1"><i class="fa-solid fa-heart text-brand-500 mr-2"></i> Client Satisfaction</h4>
+                                <p class="text-sm text-gray-600">Long-term business relationships through dependable and quality service support.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Areas & Matrix -->
+    <section class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                
+                <div class="lg:col-span-4 reveal">
+                    <h2 class="text-3xl font-heading font-bold text-brand-900 mb-6">Areas We Serve</h2>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Bengaluru, Whitefield, Electronic City, Bellandur, Marathahalli, Sarjapur Road, Manyata Tech Park, HSR Layout, Koramangala, and nearby commercial & industrial zones across Karnataka.
+                    </p>
+                    <div class="w-full h-64 bg-gray-100 rounded-2xl overflow-hidden border border-gray-200 shadow-md">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3863.076395358993!2d75.9224855!3d14.4752251!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bba2577717ab053%3A0x6fb86b51c148bb!2sVidyarthi%20Bhavan%20Circle%2C%20Hadadi%20Rd%2C%20Davanagere%2C%20Karnataka%20577002!5e0!3m2!1sen!2sin!4v1716382000000!5m2!1sen!2sin" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 reveal" style="transition-delay: 200ms;">
+                    <h2 class="text-3xl font-heading font-bold text-brand-900 mb-6">Service Support Matrix</h2>
+                    <div class="overflow-x-auto rounded-2xl shadow-xl border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200 text-left">
+                            <thead class="bg-brand-900 text-white">
+                                <tr>
+                                    <th scope="col" class="px-6 py-5 font-heading font-bold uppercase tracking-wider text-sm">Service Category</th>
+                                    <th scope="col" class="px-6 py-5 font-heading font-bold uppercase tracking-wider text-sm">Support Provided</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-5 font-semibold text-brand-900">Housekeeping Services</td>
+                                    <td class="px-6 py-5 text-gray-600">Office Cleaning, Maintenance Cleaning, Final Cleaning</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-5 font-semibold text-brand-900">Material Handling</td>
+                                    <td class="px-6 py-5 text-gray-600">Loading, Unloading & Site Movement Activities</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-5 font-semibold text-brand-900">Debris Clearance</td>
+                                    <td class="px-6 py-5 text-gray-600">Waste Removal & Site Cleaning Support</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-5 font-semibold text-brand-900">Supervisor Support</td>
+                                    <td class="px-6 py-5 text-gray-600">Attendance Monitoring & Site Coordination</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="px-6 py-5 font-semibold text-brand-900">Project Workforce</td>
+                                    <td class="px-6 py-5 text-gray-600">Short-Term & Long-Term Manpower Deployment</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- MASSIVE CONTACT / CTA SECTION AT THE END -->
+    <section id="contact-end" class="relative py-32 bg-brand-900 overflow-hidden">
+        <!-- Abstract Tech Background Elements -->
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full border-2 border-brand-500 blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full border-2 border-brand-400 blur-3xl"></div>
+            <!-- Grid pattern -->
+            <div class="absolute inset-0" style="background-image: radial-gradient(#3b82f6 1px, transparent 1px); background-size: 40px 40px; opacity: 0.1;"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 reveal">
+            <div class="glass-dark rounded-[2.5rem] p-10 md:p-20 border border-white/10 shadow-2xl text-center max-w-5xl mx-auto">
+                <span class="inline-block px-4 py-1 rounded-full bg-brand-600/30 text-brand-300 font-bold text-sm tracking-widest uppercase mb-6 border border-brand-500/30">
+                    Ready to scale your project?
+                </span>
+                
+                <h2 class="text-5xl md:text-6xl lg:text-7xl font-heading font-extrabold text-white mb-8 leading-tight">
+                    Deploy Your <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-white">Workforce Today.</span>
+                </h2>
+                
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto mb-12">
+                    Immediate workforce deployment for commercial interior fit-outs, corporate facilities, and infrastructure operations across Karnataka.
+                </p>
+
+                <!-- THE MASSIVE BUTTON -->
+                <a href="https://wa.me/917795054785?text=Hello%20SYMAAN.%20We%20require%20immediate%20manpower%20deployment%20support." 
+                   target="_blank"
+                   class="inline-flex flex-col sm:flex-row items-center justify-center gap-4 bg-[#25D366] hover:bg-[#1fbb59] text-white px-10 md:px-16 py-6 md:py-8 rounded-full font-heading font-extrabold text-2xl md:text-3xl transition-all shadow-[0_0_40px_rgba(37,211,102,0.4)] hover:shadow-[0_0_60px_rgba(37,211,102,0.6)] hover:scale-105 group w-full sm:w-auto">
+                    <i class="fab fa-whatsapp text-4xl md:text-5xl group-hover:animate-bounce"></i>
+                    <span>Connect on WhatsApp</span>
+                </a>
+                <p class="text-brand-300 mt-6 font-medium tracking-wide"><i class="fa-solid fa-clock mr-2"></i> Fast Response Guaranteed</p>
+
+                <!-- Contact Details Grid below CTA -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20 pt-12 border-t border-white/10 text-left">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-brand-400 text-xl shrink-0"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <h5 class="text-white font-bold mb-1">Phone</h5>
+                            <p class="text-gray-400">7795054785</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-brand-400 text-xl shrink-0"><i class="fa-solid fa-envelope"></i></div>
+                        <div>
+                            <h5 class="text-white font-bold mb-1">Email</h5>
+                            <p class="text-gray-400 break-all">symaan.suppliers@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-brand-400 text-xl shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+                        <div>
+                            <h5 class="text-white font-bold mb-1">Address</h5>
+                            <p class="text-gray-400 text-sm">Ground Floor SMS Office, Vidyarthi Bhavan Circle, Hadadi Road, Davangere, Karnataka - 577002</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#050d1a] pt-16 pb-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-brand-600 text-white rounded-lg flex items-center justify-center font-bold shadow-lg">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <div class="flex flex-col text-left">
+                    <span class="font-heading font-extrabold text-2xl text-white tracking-tight leading-none">SYMAAN</span>
+                    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Manpower Suppliers</span>
+                </div>
+            </div>
+            
+            <p class="text-gray-400 text-sm max-w-2xl mx-auto mb-8 font-medium">Reliable People. Stronger Projects.<br>Supporting Commercial Projects Across Bengaluru & Karnataka.</p>
+            
+            <div class="border-t border-gray-800 pt-8 text-gray-600 text-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <span>&copy; <script>document.write(new Date().getFullYear())</script> SYMAAN Manpower Suppliers. All rights reserved.</span>
+                <span class="text-gray-500 text-xs">Developed for Enterprise Operations.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING WHATSAPP BUTTON (Persistent) -->
+    <a href="https://wa.me/917795054785?text=Hello%20SYMAAN%20Manpower!" 
+       target="_blank" 
+       class="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-[0_4px_25px_rgba(0,0,0,0.4)] whatsapp-float hover:scale-110 transition-transform duration-300"
+       aria-label="Contact us on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Firebase SDK Setup -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
+      
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyB4yjEePJH02NE5_07tHNHbPq5myqxlKjQ",
+          authDomain: "symaan-4ecb4.firebaseapp.com",
+          projectId: "symaan-4ecb4",
+          storageBucket: "symaan-4ecb4.firebasestorage.app",
+          messagingSenderId: "197519033144",
+          appId: "1:197519033144:web:f9e9510aa2b2dd1a02f7cd",
+          measurementId: "G-MCP23LRBEZ"
+        };
+      
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+
+    <!-- Scripts: Three.js Network Animation, Scroll Reveal, and Navbar -->
+    <script>
+        // ----------------------------------------------------
+        // THREE.JS INTERACTIVE NETWORK BACKGROUND
+        // ----------------------------------------------------
+        function initThreeJS() {
+            const container = document.getElementById('webgl-container');
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 150;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Particles
+            const particleCount = 150;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const velocities = [];
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 400;     // x
+                positions[i + 1] = (Math.random() - 0.5) * 400; // y
+                positions[i + 2] = (Math.random() - 0.5) * 200; // z
+
+                velocities.push({
+                    x: (Math.random() - 0.5) * 0.2,
+                    y: (Math.random() - 0.5) * 0.2,
+                    z: (Math.random() - 0.5) * 0.2
+                });
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+            // Setup Material
+            const particleMaterial = new THREE.PointsMaterial({
+                color: 0x3b82f6, // Brand Blue
+                size: 2,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const particles = new THREE.Points(geometry, particleMaterial);
+            scene.add(particles);
+
+            // Lines material
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0x2563eb,
+                transparent: true,
+                opacity: 0.15
+            });
+
+            // Mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX) * 0.05;
+                mouseY = (event.clientY - windowHalfY) * 0.05;
+            });
+
+            // Animation Loop
+            let linesMesh;
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                targetX = mouseX * 0.5;
+                targetY = mouseY * 0.5;
+
+                // Move camera gently based on mouse
+                camera.position.x += (targetX - camera.position.x) * 0.02;
+                camera.position.y += (-targetY - camera.position.y) * 0.02;
+                camera.lookAt(scene.position);
+
+                // Update particle positions
+                const positions = particles.geometry.attributes.position.array;
+                
+                // Draw lines between close particles
+                const linePositions = [];
+
+                for (let i = 0; i < particleCount; i++) {
+                    const i3 = i * 3;
+                    
+                    // Move
+                    positions[i3] += velocities[i].x;
+                    positions[i3 + 1] += velocities[i].y;
+                    positions[i3 + 2] += velocities[i].z;
+
+                    // Bounce off invisible boundaries
+                    if(positions[i3] > 200 || positions[i3] < -200) velocities[i].x *= -1;
+                    if(positions[i3+1] > 200 || positions[i3+1] < -200) velocities[i].y *= -1;
+                    if(positions[i3+2] > 100 || positions[i3+2] < -100) velocities[i].z *= -1;
+
+                    // Check distance to other particles to draw lines
+                    for(let j = i + 1; j < particleCount; j++) {
+                        const j3 = j * 3;
+                        const dx = positions[i3] - positions[j3];
+                        const dy = positions[i3+1] - positions[j3+1];
+                        const dz = positions[i3+2] - positions[j3+2];
+                        const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+                        if(dist < 40) {
+                            linePositions.push(
+                                positions[i3], positions[i3+1], positions[i3+2],
+                                positions[j3], positions[j3+1], positions[j3+2]
+                            );
+                        }
+                    }
+                }
+
+                particles.geometry.attributes.position.needsUpdate = true;
+
+                // Update lines
+                if (linesMesh) scene.remove(linesMesh);
+                
+                if (linePositions.length > 0) {
+                    const lineGeo = new THREE.BufferGeometry();
+                    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+                    linesMesh = new THREE.LineSegments(lineGeo, lineMaterial);
+                    scene.add(linesMesh);
+                }
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Initialize ThreeJS when DOM is ready
+        document.addEventListener('DOMContentLoaded', initThreeJS);
+
+        // ----------------------------------------------------
+        // UI INTERACTIONS (Navbar, Scroll Reveal)
+        // ----------------------------------------------------
+        const navContainer = document.getElementById('nav-container');
+        const navBrand = document.getElementById('nav-brand');
+        const navSub = document.getElementById('nav-sub');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navContainer.classList.remove('bg-white/10', 'border-white/20', 'py-3');
+                navContainer.classList.add('bg-white/95', 'border-gray-200', 'py-2');
+                navBrand.classList.remove('text-white');
+                navBrand.classList.add('text-brand-900');
+                navSub.classList.remove('text-gray-300');
+                navSub.classList.add('text-gray-500');
+                document.getElementById('mobile-menu-btn').classList.remove('text-white');
+                document.getElementById('mobile-menu-btn').classList.add('text-brand-900');
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('text-gray-200');
+                    link.classList.add('text-gray-600', 'hover:text-brand-600');
+                });
+            } else {
+                navContainer.classList.add('bg-white/10', 'border-white/20', 'py-3');
+                navContainer.classList.remove('bg-white/95', 'border-gray-200', 'py-2');
+                navBrand.classList.add('text-white');
+                navBrand.classList.remove('text-brand-900');
+                navSub.classList.add('text-gray-300');
+                navSub.classList.remove('text-gray-500');
+                document.getElementById('mobile-menu-btn').classList.add('text-white');
+                document.getElementById('mobile-menu-btn').classList.remove('text-brand-900');
+                
+                navLinks.forEach(link => {
+                    link.classList.add('text-gray-200');
+                    link.classList.remove('text-gray-600', 'hover:text-brand-600');
+                });
+            }
+        });
+
+        // Mobile Menu
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        menu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { root: null, threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+        
+        // Trigger reveal for elements already in viewport on load
+        setTimeout(() => {
+            revealElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if(rect.top < window.innerHeight) {
+                    el.classList.add('active');
+                }
+            });
+        }, 100);
+
+    </script>
+</body>
+</html>
